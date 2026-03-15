@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 6: Comparative Evolution — BiRAGAS Video Presentation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--navy:#0B1D3A;--dark:#0F2B5B;--med:#1A478A;--accent:#0096D6;--teal:#00B4A0;
+--green:#2ECC71;--gold:#F5A623;--red:#E74C3C;--orange:#F3941E;--purple:#8E44AD;
+--light:#F0F4F8;--white:#FFF;--gray:#7F8C8D;--text:#C0D0E0;--dim:#A0B4C8;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',system-ui,sans-serif}
+canvas#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#presentation{position:relative;width:100%;height:100%;z-index:1}
+.scene{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;visibility:hidden;
+  display:flex;flex-direction:column;justify-content:center;padding:60px 80px;transition:opacity .8s}
+.scene.active{opacity:1;visibility:visible}
+.scene::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+.scene::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:rgba(8,20,42,.9);
+  display:flex;align-items:center}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes barGrow{from{width:0}to{width:var(--bar-w)}}
+@keyframes typeIn{from{opacity:0;letter-spacing:8px}to{opacity:1;letter-spacing:normal}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(0,150,214,.3)}50%{box-shadow:0 0 40px rgba(0,150,214,.6)}}
+
+.anim{opacity:0;animation-fill-mode:both;animation-duration:.7s}
+[data-a="fu"]{animation-name:fadeUp}
+[data-a="fl"]{animation-name:fadeLeft}
+[data-a="fr"]{animation-name:fadeRight}
+[data-a="si"]{animation-name:scaleIn}
+[data-a="sd"]{animation-name:slideDown}
+[data-a="bg"]{animation-name:barGrow}
+
+.title{font-size:clamp(28px,3.5vw,48px);font-weight:800;color:var(--white);line-height:1.15;margin-bottom:8px}
+.subtitle{font-size:clamp(14px,1.5vw,20px);color:var(--dim);line-height:1.4;margin-bottom:20px}
+.section-title{font-size:clamp(24px,3vw,38px);font-weight:700;color:var(--white);margin-bottom:6px}
+.section-sub{font-size:clamp(13px,1.3vw,17px);color:var(--dim);margin-bottom:24px}
+
+.card{background:rgba(15,43,91,.7);border-radius:12px;padding:20px 24px;backdrop-filter:blur(8px);
+  border:1px solid rgba(0,150,214,.15)}
+.card-title{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px}
+.card-text{font-size:13px;color:var(--text);line-height:1.5}
+
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.grid-5{grid-template-columns:repeat(5,1fr)}
+
+.badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px}
+.accent-line{width:100px;height:3px;background:var(--accent);margin:8px 0 16px;border-radius:2px}
+
+.flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flow-box{padding:12px 18px;border-radius:10px;text-align:center;font-size:13px;font-weight:600;color:var(--white);min-width:120px}
+.flow-arrow{color:var(--gray);font-size:22px}
+
+.ebar{display:flex;align-items:center;gap:12px;margin:6px 0}
+.ebar-label{min-width:180px;font-size:13px;font-weight:600;color:var(--white)}
+.ebar-track{flex:1;height:20px;background:rgba(26,42,58,.8);border-radius:10px;overflow:hidden}
+.ebar-fill{height:100%;border-radius:10px;animation:barGrow 1.2s ease-out both}
+.ebar-val{min-width:40px;font-size:14px;font-weight:700;text-align:right}
+
+.layer-box{border-radius:12px;padding:16px;border:2px solid;text-align:center}
+.layer-box h3{font-size:15px;margin-bottom:4px}
+.layer-box p{font-size:11px;line-height:1.4}
+.layer-box ul{text-align:left;font-size:11px;margin-top:8px;padding-left:16px;line-height:1.6}
+
+.code{background:rgba(10,20,40,.8);border-radius:8px;padding:14px 18px;font-family:'Fira Code','Consolas',monospace;
+  font-size:12px;line-height:1.6;color:var(--text);overflow-x:auto;border:1px solid rgba(0,150,214,.1)}
+.code .kw{color:var(--teal)}
+.code .str{color:var(--gold)}
+.code .num{color:var(--green)}
+.code .cmt{color:var(--gray)}
+
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;height:40px;background:rgba(8,20,42,.95);
+  display:flex;align-items:center;padding:0 30px;font-size:11px;color:var(--gray);z-index:5}
+.bottom-bar .right{margin-left:auto}
+
+#controls{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(8,14,26,.95);
+  display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;border-top:1px solid rgba(0,150,214,.2)}
+#controls button{background:none;border:none;color:var(--white);cursor:pointer;font-size:18px;padding:6px 10px;
+  border-radius:6px;transition:background .2s}
+#controls button:hover{background:rgba(0,150,214,.2)}
+#controls button.active{color:var(--accent)}
+#timeline{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;position:relative}
+#timeline-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+#time-display{font-size:12px;color:var(--gray);min-width:80px;text-align:center;font-family:monospace}
+#speed-btn{font-size:13px!important;min-width:42px;text-align:center}
+#scene-counter{font-size:12px;color:var(--gray);min-width:60px;text-align:center}
+
+#subtitle-bar{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);max-width:80%;
+  background:rgba(0,0,0,.75);color:var(--white);padding:8px 24px;border-radius:8px;font-size:15px;
+  text-align:center;line-height:1.4;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none}
+#subtitle-bar.visible{opacity:1}
+
+#voice-menu{position:fixed;bottom:60px;right:20px;background:rgba(15,27,50,.95);border:1px solid rgba(0,150,214,.3);
+  border-radius:10px;padding:12px;max-height:250px;overflow-y:auto;z-index:101;display:none;min-width:220px}
+#voice-menu.show{display:block}
+#voice-menu label{display:block;padding:4px 8px;font-size:12px;color:var(--text);cursor:pointer;border-radius:4px}
+#voice-menu label:hover{background:rgba(0,150,214,.15)}
+#voice-menu label input{margin-right:8px}
+
+@media(max-width:1200px){.scene{padding:40px 50px}.grid-5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.scene{padding:30px}}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div id="presentation">
+
+<!-- SCENE 0: TITLE -->
+<div class="scene active" data-dur="22">
+  <div style="position:absolute;left:60px;top:100px;width:5px;height:55%;background:var(--accent);border-radius:3px" class="anim" data-a="fu" data-d="0.2"></div>
+  <div style="margin-left:30px">
+    <div class="badge anim" data-a="sd" data-d="0.3" style="background:var(--accent);color:#fff;margin-bottom:16px">PHASE 6 &nbsp;|&nbsp; COMPARATIVE EVOLUTION</div>
+    <h1 class="title anim" data-a="fl" data-d="0.5" style="font-size:clamp(32px,4vw,54px)">Cross-Patient Causal<br>Architecture Comparison</h1>
+    <p class="subtitle anim" data-a="fl" data-d="0.8">Stratifying Patient Cohorts, Comparing DAG Architectures &amp; Identifying Conserved Causal Motifs<br>Across Molecular Subtypes for Precision Medicine</p>
+    <div class="grid-3 anim" data-a="fu" data-d="1.2" style="max-width:1000px;margin-top:24px">
+      <div class="card"><div class="card-title" style="color:var(--accent)">Module 1: CohortStratifier</div><div class="card-text">Jaccard distance, k-medoids clustering, subgroup characterization</div></div>
+      <div class="card"><div class="card-title" style="color:var(--teal)">Module 2: DAGComparator</div><div class="card-text">Structural, causal driver &amp; pathway comparison across subgroups</div></div>
+      <div class="card"><div class="card-title" style="color:var(--gold)">Module 3: ConservedMotifs</div><div class="card-text">5 motif types, conservation scoring, cross-patient patterns</div></div>
+    </div>
+    <p class="anim" data-a="fu" data-d="1.6" style="color:var(--gray);font-size:13px;margin-top:30px">Ayass Bioscience LLC &nbsp;|&nbsp; BiRAGAS Causality Framework &nbsp;|&nbsp; Phase 6</p>
+  </div>
+</div>
+
+<!-- SCENE 1: OVERVIEW -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Phase 6 Overview &amp; Objectives</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Comparing causal architectures across patient subgroups to discover molecular subtypes, differential mechanisms, and conserved causal motifs.</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.6" style="gap:20px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">Module 1: CohortStratifier</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">&#8226;</b> Stratifies patients by DAG architecture<br>
+        <b style="color:var(--gold)">&#8226;</b> Feature extraction: nodes, edges, combined<br>
+        <b style="color:var(--gold)">&#8226;</b> Jaccard distance + k-medoids clustering<br>
+        <b style="color:var(--gold)">&#8226;</b> Subgroup characterization &amp; profiling
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Module 2: DAGComparator</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">&#8226;</b> Compares DAGs across subgroups<br>
+        <b style="color:var(--gold)">&#8226;</b> Structural, causal &amp; pathway dimensions<br>
+        <b style="color:var(--gold)">&#8226;</b> Pairwise similarity scoring<br>
+        <b style="color:var(--gold)">&#8226;</b> Unique driver gene identification
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">Module 3: ConservedMotifsIdentifier</div>
+      <div class="card-text">
+        <b style="color:var(--gold)">&#8226;</b> Identifies 5 types of causal motifs<br>
+        <b style="color:var(--gold)">&#8226;</b> Conservation scoring across patients<br>
+        <b style="color:var(--gold)">&#8226;</b> Feed-forward, cascade, hub-spoke patterns<br>
+        <b style="color:var(--gold)">&#8226;</b> Diamond &amp; convergent motif detection
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0">
+    <div class="card"><div class="card-title">Core Innovation</div><div class="card-text">Patients are stratified by their <b style="color:var(--gold)">causal DAG architecture</b>, not just gene expression — enabling mechanism-based molecular subtyping</div></div>
+    <div class="card"><div class="card-title">Clinical Impact</div><div class="card-text">Reveals <b style="color:var(--gold)">subtype-specific drug targets</b>, shared biology for pan-subtype therapies, and conserved motifs for biomarker-driven trial design</div></div>
+  </div>
+</div>
+
+<!-- SCENE 2: PIPELINE POSITION -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Phase 6 in the BiRAGAS Pipeline</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="flow-row anim" data-a="fu" data-d="0.5" style="margin-bottom:24px">
+    <div class="flow-box" style="background:var(--med)">Phase 1<br><small>Causality</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">Phase 2<br><small>Network</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">Phase 3<br><small>Calculus</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">Phase 4<br><small>Perturbation</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">Phase 5<br><small>Pharma</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--accent);animation:glowPulse 2s infinite">Phase 6<br><small>Comparative</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">Phase 7<br><small>Clinical</small></div>
+  </div>
+  <div class="grid-3 anim" data-a="fu" data-d="0.8" style="gap:20px">
+    <div class="card" style="border-left:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">Inputs from Prior Phases</div>
+      <div class="card-text">
+        &#8226; Patient-level DAGs from Phase 1<br>
+        &#8226; Consensus DAG with causal weights<br>
+        &#8226; Node layers: source, regulatory, program, trait<br>
+        &#8226; Edge weights &amp; confidence scores<br>
+        &#8226; Network tier assignments from Phase 2
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Phase 6 Processing</div>
+      <div class="card-text">
+        &#8226; Cohort stratification by DAG features<br>
+        &#8226; Pairwise subgroup DAG comparison<br>
+        &#8226; Multi-dimensional similarity scoring<br>
+        &#8226; Conserved motif identification<br>
+        &#8226; Conservation scoring across patients
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">Outputs for Phase 7</div>
+      <div class="card-text">
+        &#8226; Molecular subtype assignments<br>
+        &#8226; Subgroup-specific driver profiles<br>
+        &#8226; Differential mechanism maps<br>
+        &#8226; Conserved causal motif catalog<br>
+        &#8226; Cross-patient architecture insights
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="1.2" style="margin-top:16px">
+    <div class="card-text" style="text-align:center;font-size:14px"><b style="color:var(--accent)">Key Dependency:</b> Phase 6 receives patient-level DAGs from Phase 1 and performs cross-patient comparative analysis — the first phase to analyze <b style="color:var(--gold)">inter-patient variation</b> in causal architecture</div>
+  </div>
+</div>
+
+<!-- SCENE 3: COHORT STRATIFIER ARCHITECTURE -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Module 1: CohortStratifier — Architecture</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Stratifies patient cohorts into molecular subtypes based on their individual causal DAG architectures.</p>
+  <div class="flow-row anim" data-a="fu" data-d="0.6" style="margin-bottom:20px">
+    <div class="flow-box" style="background:var(--accent)">1. Feature<br>Extraction<br><small style="opacity:.7">nodes/edges/combined</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--teal)">2. Distance<br>Computation<br><small style="opacity:.7">Jaccard pairwise</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--gold)">3. K-Medoids<br>Clustering<br><small style="opacity:.7">50 iterations max</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--green)">4. Subgroup<br>Characterization<br><small style="opacity:.7">profiles &amp; drivers</small></div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.9" style="gap:20px">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">StratifierConfig — 5 Parameters</div>
+      <div class="code">
+<span class="kw">n_clusters</span>: <span class="num">3</span> <span class="cmt"># target subgroup count</span>
+<span class="kw">min_cluster_size</span>: <span class="num">5</span> <span class="cmt"># minimum patients/cluster</span>
+<span class="kw">distance_metric</span>: <span class="str">'jaccard'</span> <span class="cmt"># pairwise distance</span>
+<span class="kw">feature_type</span>: <span class="str">'edges'</span> <span class="cmt"># 'edges'|'nodes'|'combined'</span>
+<span class="kw">linkage_method</span>: <span class="str">'ward'</span> <span class="cmt"># hierarchical linkage</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">Output Structure</div>
+      <div class="card-text" style="line-height:1.8">
+        <b style="color:var(--gold)">n_patients</b> — total cohort size<br>
+        <b style="color:var(--gold)">n_subgroups</b> — discovered cluster count<br>
+        <b style="color:var(--gold)">subgroups</b> — member lists with sizes<br>
+        <b style="color:var(--gold)">profiles</b> — dominant genes, pathways, topology<br>
+        <b style="color:var(--gold)">patient_assignments</b> — patient→cluster mapping
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 4: FEATURE EXTRACTION & DISTANCE -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Feature Extraction &amp; Jaccard Distance</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-3 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:24px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">feature_type = 'nodes'</div>
+      <div class="code" style="font-size:11px">set(dag.nodes())</div>
+      <div class="card-text" style="margin-top:8px">Active gene and program identifiers only — captures which nodes are present in the patient's causal architecture</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">feature_type = 'edges'</div>
+      <div class="code" style="font-size:11px">{f"{u}->{v}" for u,v in dag.edges()}</div>
+      <div class="card-text" style="margin-top:8px">Causal edge set — captures connectivity patterns and causal relationships between nodes</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">feature_type = 'combined'</div>
+      <div class="code" style="font-size:11px">set(dag.nodes()) | edge_set</div>
+      <div class="card-text" style="margin-top:8px">Union of both node and edge features — most comprehensive but potentially noisier</div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9" style="margin-bottom:16px">
+    <div class="card-title" style="font-size:20px">Jaccard Distance Formula</div>
+    <div style="font-size:24px;color:var(--gold);font-weight:700;margin:12px 0;font-family:'Fira Code',monospace">d(i, j) = 1 − |F<sub>i</sub> ∩ F<sub>j</sub>| / |F<sub>i</sub> ∪ F<sub>j</sub>|</div>
+    <div class="card-text" style="font-size:14px">For each pair of patients (i, j), the Jaccard distance measures dissimilarity of feature sets. Distance 0 = identical architectures; distance 1 = completely disjoint. Empty unions default to 1.0. Result: symmetric N×N distance matrix.</div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.2">
+    <div class="card"><div class="card-title">Why Jaccard?</div><div class="card-text">Set-based metric ideal for binary feature presence/absence. No assumption about feature independence. Naturally bounded [0,1]. Symmetric and interpretable.</div></div>
+    <div class="card"><div class="card-title">Default: Edges</div><div class="card-text">Edge-based features capture <b style="color:var(--gold)">causal connectivity</b> — two patients sharing the same genes but different regulatory relationships will be correctly distinguished.</div></div>
+  </div>
+</div>
+
+<!-- SCENE 5: K-MEDOIDS CLUSTERING -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">K-Medoids Clustering Algorithm</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-4 anim" data-a="fu" data-d="0.5" style="gap:16px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--accent);text-align:center">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin-bottom:10px">1</div>
+      <div class="card-title" style="color:var(--accent)">Initialize</div>
+      <div class="card-text">Select k random patients as initial medoids (seed=42 for reproducibility)</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal);text-align:center">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin-bottom:10px">2</div>
+      <div class="card-title" style="color:var(--teal)">Assign</div>
+      <div class="card-text">Assign each patient to the nearest medoid using argmin of distances</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold);text-align:center">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--gold);display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin-bottom:10px">3</div>
+      <div class="card-title" style="color:var(--gold)">Update</div>
+      <div class="card-text">For each cluster, find the member with minimum total distance to others</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green);text-align:center">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin-bottom:10px">4</div>
+      <div class="card-title" style="color:var(--green)">Converge</div>
+      <div class="card-text">Repeat assign/update until medoids stabilize (max 50 iterations)</div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.9" style="gap:20px">
+    <div class="card">
+      <div class="card-title">Cluster Count Determination</div>
+      <div class="code" style="font-size:12px">
+k = min(n_clusters, n_patients // min_cluster_size)
+k = max(2, k)
+<span class="cmt"># With defaults: k = min(3, N/5), then max(2, result)</span>
+<span class="cmt"># Ensures every cluster has >= 5 members</span>
+<span class="cmt"># Always produces at least 2 clusters</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Why K-Medoids over K-Means?</div>
+      <div class="card-text">
+        &#8226; Works directly on <b style="color:var(--gold)">distance matrices</b> (not coordinates)<br>
+        &#8226; Medoids are <b style="color:var(--gold)">actual patients</b> — interpretable cluster centers<br>
+        &#8226; Robust to non-Euclidean metrics like Jaccard<br>
+        &#8226; No assumption of spherical clusters required<br>
+        &#8226; Each medoid = most representative patient in its subtype
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 6: SUBGROUP CHARACTERIZATION -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Subgroup Characterization</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">After clustering, each subgroup is profiled by its dominant molecular features.</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.6" style="gap:20px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">Dominant Genes</div>
+      <div class="card-text">
+        &#8226; Genes with layer = 'regulatory'<br>
+        &#8226; Frequency ≥ 50% across members<br>
+        &#8226; Sorted by frequency (descending)<br>
+        &#8226; Top 10 reported per subgroup<br>
+        &#8226; Identifies shared driver genes
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Dominant Pathways</div>
+      <div class="card-text">
+        &#8226; Nodes with layer = 'program'<br>
+        &#8226; Frequency ≥ 50% across members<br>
+        &#8226; Identifies shared biological programs<br>
+        &#8226; Top 10 reported per subgroup<br>
+        &#8226; Reveals pathway dependencies
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">Topology Metrics</div>
+      <div class="card-text">
+        &#8226; Mean edges per patient DAG<br>
+        &#8226; Mean nodes per patient DAG<br>
+        &#8226; Captures network complexity<br>
+        &#8226; Differentiates sparse vs dense subtypes<br>
+        &#8226; Rounded to 1 decimal place
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.0">
+    <div class="card-title" style="font-size:18px;color:var(--gold)">Dominance Threshold = 50%</div>
+    <div class="card-text" style="font-size:14px">A gene or pathway is considered <b style="color:var(--gold)">dominant</b> if it appears in ≥ 50% of member DAGs. This threshold balances sensitivity with specificity — capturing shared biology while filtering out patient-specific noise. Output includes frequency scores for ranked interpretation, enabling clinicians to distinguish universal from subtype-specific features.</div>
+  </div>
+</div>
+
+<!-- SCENE 7: DAG COMPARATOR ARCHITECTURE -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Module 2: DAGComparator — Architecture</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Compares causal DAG architectures between patient subgroups across three dimensions.</p>
+  <div class="grid-3 anim" data-a="fu" data-d="0.6" style="gap:20px;margin-bottom:16px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">Structural Dimension</div>
+      <div class="card-text">Edge overlap &amp; topology metrics<br><br><b style="color:var(--gold)">Metric:</b> Edge Jaccard similarity<br><b style="color:var(--gold)">Weight:</b> × 0.40</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Causal Drivers</div>
+      <div class="card-text">Shared/unique driver genes &amp; tier distribution<br><br><b style="color:var(--gold)">Metric:</b> Driver overlap Jaccard<br><b style="color:var(--gold)">Weight:</b> × 0.30</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">Pathway Dimension</div>
+      <div class="card-text">Differential pathway activation profiles<br><br><b style="color:var(--gold)">Metric:</b> Pathway Jaccard + classes<br><b style="color:var(--gold)">Weight:</b> × 0.30</div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9" style="margin-bottom:16px">
+    <div class="card-title" style="font-size:20px">Overall Similarity Score</div>
+    <div style="font-size:20px;color:var(--gold);font-weight:700;margin:10px 0;font-family:'Fira Code',monospace">similarity = edge_jaccard × 0.40 + driver_overlap × 0.30 + pathway_jaccard × 0.30</div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.2">
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">ComparatorConfig</div>
+      <div class="code">
+<span class="kw">significance_threshold</span>: <span class="num">0.20</span> <span class="cmt"># min meaningful diff</span>
+<span class="kw">min_edge_frequency</span>: <span class="num">0.10</span> <span class="cmt"># edge pruning cutoff</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Subgroup Aggregation</div>
+      <div class="card-text">Patient DAGs are merged into a consensus per subgroup with frequency annotations. Edges below <b style="color:var(--gold)">10% frequency</b> are pruned from the consensus.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 8: STRUCTURAL COMPARISON -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Structural Topology Comparison</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">Structural Metrics</div>
+      <div class="card-text" style="line-height:2">
+        <b style="color:var(--teal)">n_edges_a / n_edges_b</b> — total edge counts per subgroup<br>
+        <b style="color:var(--teal)">shared_edges</b> — edges present in both subgroup DAGs<br>
+        <b style="color:var(--teal)">unique_to_a / unique_to_b</b> — edges exclusive to each<br>
+        <b style="color:var(--teal)">edge_jaccard</b> — |shared| / |union| — primary similarity
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">Aggregation Process</div>
+      <div class="card-text">
+        &#8226; Merge all patient DAGs per subgroup<br>
+        &#8226; Track node and edge occurrence frequencies<br>
+        &#8226; Annotate each with subgroup_frequency<br>
+        &#8226; Prune edges below 10% frequency threshold<br>
+        &#8226; Result: clean consensus subgroup DAG
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="font-size:18px;color:var(--gold)">Interpreting Structural Similarity</div>
+    <div style="display:flex;gap:20px;margin-top:12px">
+      <div style="flex:1;padding:12px;border-radius:8px;background:rgba(46,204,113,.1);border-left:3px solid var(--green)">
+        <div style="color:var(--green);font-weight:700;font-size:14px">High Jaccard (&gt; 0.7)</div>
+        <div class="card-text">Subgroups share most causal edges — similar disease mechanisms, likely respond to same therapies</div>
+      </div>
+      <div style="flex:1;padding:12px;border-radius:8px;background:rgba(245,166,35,.1);border-left:3px solid var(--gold)">
+        <div style="color:var(--gold);font-weight:700;font-size:14px">Medium Jaccard (0.3–0.7)</div>
+        <div class="card-text">Partial overlap — shared core with divergent peripheral pathways, potential for combination strategies</div>
+      </div>
+      <div style="flex:1;padding:12px;border-radius:8px;background:rgba(231,76,60,.1);border-left:3px solid var(--red)">
+        <div style="color:var(--red);font-weight:700;font-size:14px">Low Jaccard (&lt; 0.3)</div>
+        <div class="card-text">Distinct causal architectures — fundamentally different disease subtypes, require different treatments</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 9: CAUSAL DRIVER COMPARISON -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Causal Driver Gene Comparison</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">Driver Gene Analysis</div>
+      <div class="card-text">
+        &#8226; Extracts genes with <b style="color:var(--gold)">layer='regulatory'</b> from both DAGs<br>
+        &#8226; Computes set intersection for shared drivers<br>
+        &#8226; driver_overlap = |shared| / |union| (Jaccard)<br>
+        &#8226; Identifies unique-to-A and unique-to-B drivers<br>
+        &#8226; Sorts unique drivers by causal_importance (descending)<br>
+        &#8226; Reports <b style="color:var(--gold)">top 5 unique drivers</b> per subgroup
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">Tier Distribution Analysis</div>
+      <div class="card-text">
+        &#8226; Counts genes per <b style="color:var(--gold)">network_tier</b> in each subgroup<br>
+        &#8226; Tiers from Phase 2: Master, Hub, Bridge, Peripheral<br>
+        &#8226; Compares tier profiles between subgroups<br>
+        &#8226; Reveals architectural differences in driver hierarchy<br>
+        &#8226; Subgroup A may be hub-dominated while B is bridge-driven<br>
+        &#8226; Key insight for <b style="color:var(--gold)">subtype-specific therapeutic targeting</b>
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="font-size:18px;color:var(--gold)">Unique Driver Gene Output</div>
+    <div class="card-text" style="font-size:14px;line-height:1.8">
+      Each unique driver gene is reported with three attributes:<br>
+      <b style="color:var(--teal)">gene</b> — the gene identifier (e.g., BRCA1, TP53, KRAS) &nbsp;|&nbsp;
+      <b style="color:var(--teal)">tier</b> — the network tier from Phase 2 (Master/Hub/Bridge/Peripheral) &nbsp;|&nbsp;
+      <b style="color:var(--teal)">importance</b> — the causal_importance score from DAG node attributes<br><br>
+      This enables clinicians to identify <b style="color:var(--gold)">subgroup-specific therapeutic targets</b> absent in other molecular subtypes, enabling precision medicine stratification.
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 10: PATHWAY & PROFILE COMPARISON -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Pathway &amp; Profile Comparison</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">Pathway Activation Analysis</div>
+      <div class="card-text">
+        &#8226; Extracts nodes with <b style="color:var(--gold)">layer='program'</b> from both DAGs<br>
+        &#8226; Computes pathway_jaccard = |shared| / |union|<br>
+        &#8226; Lists pathways unique to each subgroup<br>
+        &#8226; Extracts main_class for pathway categorization<br>
+        &#8226; Identifies differentially activated biological programs<br>
+        &#8226; Reveals subtype-specific pathway dependencies
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">Subgroup Profiling</div>
+      <div class="card-text" style="line-height:1.9">
+        <b style="color:var(--gold)">n_nodes</b> — total nodes in consensus DAG<br>
+        <b style="color:var(--gold)">n_edges</b> — total edges in consensus DAG<br>
+        <b style="color:var(--gold)">n_genes</b> — regulatory layer gene count<br>
+        <b style="color:var(--gold)">n_programs</b> — program layer node count<br>
+        <b style="color:var(--gold)">tier_distribution</b> — genes per network tier
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="font-size:18px;color:var(--gold)">Multi-Subgroup Pairwise Comparison</div>
+    <div class="card-text" style="font-size:14px;line-height:1.7">
+      <b style="color:var(--accent)">compare_subgroups()</b> performs exhaustive pairwise comparison across all subgroups:<br>
+      &#8226; For N subgroups, generates <b style="color:var(--gold)">N×(N-1)/2</b> pairwise comparison records<br>
+      &#8226; Each record contains structural, causal_drivers, and pathways dimensions<br>
+      &#8226; Overall similarity score combines all three with 0.4 + 0.3 + 0.3 weighting<br>
+      &#8226; <b style="color:var(--teal)">compare_two()</b> provides direct two-DAG comparison for focused analysis<br>
+      &#8226; Results enable hierarchical clustering of subgroups by molecular similarity
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 11: CONSERVED MOTIFS ARCHITECTURE -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Module 3: ConservedMotifsIdentifier</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Identifies conserved causal motifs — recurring structural patterns that persist across patients.</p>
+  <div class="grid-5 anim" data-a="fu" data-d="0.6" style="gap:14px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--accent);text-align:center">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:8px">1</div>
+      <div class="card-title" style="color:var(--accent);font-size:14px">Feed-Forward<br>Loop</div>
+      <div class="card-text" style="font-size:12px">A→B→C<br>A→C</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal);text-align:center">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:8px">2</div>
+      <div class="card-title" style="color:var(--teal);font-size:14px">Cascade</div>
+      <div class="card-text" style="font-size:12px">A→B→C<br>linear chain</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold);text-align:center">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--gold);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:8px">3</div>
+      <div class="card-title" style="color:var(--gold);font-size:14px">Hub-Spoke</div>
+      <div class="card-text" style="font-size:12px">Regulator<br>→ 3+ programs</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green);text-align:center">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:8px">4</div>
+      <div class="card-title" style="color:var(--green);font-size:14px">Diamond</div>
+      <div class="card-text" style="font-size:12px">A→B,C<br>B,C→D</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--purple);text-align:center">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--purple);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:8px">5</div>
+      <div class="card-title" style="color:var(--purple);font-size:14px">Convergent</div>
+      <div class="card-text" style="font-size:12px">Multi regs<br>→ 1 program</div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0" style="gap:20px">
+    <div class="card">
+      <div class="card-title" style="color:var(--gold)">MotifsConfig — 4 Parameters</div>
+      <div class="code">
+<span class="kw">conservation_threshold</span>: <span class="num">0.50</span> <span class="cmt"># 50% of patients</span>
+<span class="kw">min_motif_frequency</span>: <span class="num">3</span> <span class="cmt"># min occurrences</span>
+<span class="kw">max_motif_size</span>: <span class="num">5</span> <span class="cmt"># max nodes in motif</span>
+<span class="kw">top_n_motifs</span>: <span class="num">20</span> <span class="cmt"># per-type limit</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Processing Pipeline</div>
+      <div class="card-text">
+        &#8226; Use consensus DAG or merge patient DAGs as reference<br>
+        &#8226; Detect all 5 motif types in the reference DAG<br>
+        &#8226; Score conservation of each motif across patient DAGs<br>
+        &#8226; Filter by conservation_threshold ≥ 0.50<br>
+        &#8226; Report top conserved motifs ranked by conservation score
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 12: FEED-FORWARD LOOPS -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Feed-Forward Loop Detection</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent);font-size:20px">Pattern: A → B → C AND A → C</div>
+      <div class="card-text" style="margin-top:12px;line-height:1.8">
+        <b style="color:var(--teal)">Detection Algorithm:</b><br>
+        &#8226; For each node A in the DAG<br>
+        &#8226; &nbsp; For each successor B of A<br>
+        &#8226; &nbsp; &nbsp; For each successor C of B<br>
+        &#8226; &nbsp; &nbsp; &nbsp; If edge A→C exists AND A ≠ C: record FFL<br><br>
+        Triple-nested loop with O(V × E²) worst case, but bounded by actual graph structure.
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal);font-size:20px">Biological Significance</div>
+      <div class="card-text" style="margin-top:12px;line-height:1.8">
+        &#8226; Provides <b style="color:var(--gold)">redundant causal influence</b> on target C<br>
+        &#8226; Both direct (A→C) and indirect (A→B→C) paths exist<br>
+        &#8226; Robust signal amplification in regulatory networks<br>
+        &#8226; Found in transcription factor regulatory circuits<br>
+        &#8226; FFLs are the most common motif in gene regulation<br>
+        &#8226; Two types: coherent (same direction) and incoherent<br>
+        &#8226; Suggests the causal relationship is <b style="color:var(--gold)">highly robust</b>
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="color:var(--gold)">Clinical Implication</div>
+    <div class="card-text" style="font-size:14px">Feed-forward loops indicate that targeting node B alone may be insufficient — node A still directly activates C through the bypass edge. Effective intervention requires disrupting <b style="color:var(--gold)">both paths</b>, supporting combination therapy approaches identified in Phase 5.</div>
+  </div>
+</div>
+
+<!-- SCENE 13: CASCADES -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Cascade Detection — Linear Causal Chains</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal);font-size:20px">Pattern: A → B → C (length ≥ 3)</div>
+      <div class="card-text" style="margin-top:12px;line-height:1.8">
+        <b style="color:var(--gold)">Layer hierarchy enforced:</b><br>
+        source(0) ≤ regulatory(1) ≤ program(2) ≤ trait(3)<br><br>
+        <b style="color:var(--gold)">Detection via DFS paths:</b><br>
+        &#8226; Start from source or regulatory nodes only<br>
+        &#8226; Stack-based iterative DFS (max depth = 4)<br>
+        &#8226; Paths must have non-decreasing layer order<br>
+        &#8226; Maximum <b style="color:var(--red)">100 cascades</b> collected (scalability guard)
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold);font-size:20px">Biological Significance</div>
+      <div class="card-text" style="margin-top:12px;line-height:1.8">
+        &#8226; Maps signal flow through <b style="color:var(--teal)">causal layers</b><br>
+        &#8226; From mutation → regulator → program → phenotype<br>
+        &#8226; Traces the full causal chain from genetics to disease<br>
+        &#8226; Highly conserved cascades = core disease mechanisms<br>
+        &#8226; Length reflects <b style="color:var(--teal)">causal distance</b> from perturbation to outcome<br><br>
+        <b style="color:var(--accent)">Clinical:</b> Upstream targets in conserved cascades offer higher therapeutic leverage but broader off-target risk.
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="color:var(--accent)">DFS Path Enumeration</div>
+    <div class="card-text" style="font-size:13px">Stack-based iterative DFS prevents stack overflow. Simple paths only (no node revisiting). Paths reaching max_length=4 are immediately recorded. Shorter paths (≥3 nodes) are recorded when no further extensions exist. This captures the full spectrum of causal chain lengths in the biological hierarchy.</div>
+  </div>
+</div>
+
+<!-- SCENE 14: HUB-SPOKE & DIAMOND -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Hub-Spoke &amp; Diamond Motifs</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold);font-size:18px">Hub-Spoke: Regulator → 3+ Programs</div>
+      <div class="card-text" style="line-height:1.8">
+        <b style="color:var(--teal)">Detection criteria:</b><br>
+        &#8226; Node must have layer = 'regulatory'<br>
+        &#8226; Count successors with layer = 'program'<br>
+        &#8226; Threshold: ≥ 3 program targets<br><br>
+        <b style="color:var(--teal)">Output:</b> hub gene, n_spokes, all (hub→program) edges<br><br>
+        <b style="color:var(--accent)">Significance:</b> Identifies master regulators controlling multiple biological pathways — high-value therapeutic targets with broad impact.
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div class="card-title" style="color:var(--green);font-size:18px">Diamond: A→B, A→C, B→D, C→D</div>
+      <div class="card-text" style="line-height:1.8">
+        <b style="color:var(--teal)">Detection algorithm:</b><br>
+        &#8226; For each node A with ≥ 2 children<br>
+        &#8226; Check all pairs (B, C) of A's children<br>
+        &#8226; Find common children D of B and C<br>
+        &#8226; Maximum <b style="color:var(--red)">100 diamonds</b> (scalability guard)<br><br>
+        <b style="color:var(--accent)">Significance:</b> Convergent causal flow through two pathways — signal integration at node D suggests pathway robustness requiring multi-target intervention.
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.9">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">Hub-Spoke: Clinical Value</div>
+      <div class="card-text">Conserved hub-spoke motifs represent <b style="color:var(--gold)">pan-subtype master regulators</b>. Targeting the hub disrupts multiple downstream pathways simultaneously — maximum therapeutic leverage but requires careful safety assessment (Phase 5).</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">Diamond: Clinical Value</div>
+      <div class="card-text">Diamond patterns show that node D receives causal input through <b style="color:var(--gold)">two independent pathways</b> from A. Targeting only B or C may be insufficient; D's activation persists through the alternate branch.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 15: CONVERGENT MOTIFS & CONSERVATION -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Convergent Motifs &amp; Conservation Scoring</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--purple)">
+      <div class="card-title" style="color:var(--purple);font-size:18px">Convergent Motif</div>
+      <div style="font-size:16px;color:var(--gold);font-weight:700;margin:8px 0">Multiple Regulators → Single Program</div>
+      <div class="card-text" style="line-height:1.8">
+        &#8226; Target: nodes with layer = 'program'<br>
+        &#8226; Sources: predecessors with layer = 'regulatory'<br>
+        &#8226; Threshold: ≥ 2 regulators converging<br>
+        &#8226; Reports: target_program, n_regulators, all edges<br>
+        &#8226; <b style="color:var(--accent)">Significance:</b> Multiple causal inputs to one pathway — pathway is robust to single-gene intervention
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent);font-size:18px">Conservation Scoring</div>
+      <div style="font-size:18px;color:var(--gold);font-weight:700;margin:8px 0;font-family:'Fira Code',monospace">conservation = count / n_patients</div>
+      <div class="card-text" style="line-height:1.8">
+        &#8226; For each motif, check ALL patient DAGs<br>
+        &#8226; Motif is present if ALL its edges exist<br>
+        &#8226; Count patients where motif is fully present<br>
+        &#8226; Divide by total patients → fraction [0, 1]<br>
+        &#8226; Filter: conservation ≥ <b style="color:var(--gold)">0.50 threshold</b>
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="font-size:18px;color:var(--gold)">Output Summary Structure</div>
+    <div class="card-text" style="line-height:1.8;font-size:13px">
+      <b style="color:var(--teal)">all_motifs</b> — all detected motifs per type with conservation scores &nbsp;|&nbsp;
+      <b style="color:var(--teal)">conserved_motifs</b> — only motifs passing the 50% threshold &nbsp;|&nbsp;
+      <b style="color:var(--teal)">summary.total_motifs_found</b> — total count across all types &nbsp;|&nbsp;
+      <b style="color:var(--teal)">summary.total_conserved</b> — count meeting threshold &nbsp;|&nbsp;
+      <b style="color:var(--teal)">summary.by_type</b> — conserved count per motif type &nbsp;|&nbsp;
+      <b style="color:var(--teal)">summary.most_conserved</b> — top 10 most conserved motifs across all types
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 16: DAG MERGING & PERFORMANCE -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">DAG Merging &amp; Performance Safeguards</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">DAG Merging (Union)</div>
+      <div class="card-text" style="line-height:1.8">
+        <b style="color:var(--gold)">Used when no consensus DAG is provided:</b><br>
+        &#8226; Creates empty DiGraph as merge target<br>
+        &#8226; Iterates all patient DAGs sequentially<br>
+        &#8226; Adds nodes with attributes (first-seen wins)<br>
+        &#8226; Adds edges with attributes (first-seen wins)<br>
+        &#8226; Result: union graph of all patient DAGs<br>
+        &#8226; Serves as reference for motif detection
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">DFS Path Enumeration</div>
+      <div class="card-text" style="line-height:1.8">
+        <b style="color:var(--gold)">Used by cascade detection:</b><br>
+        &#8226; Stack-based iterative DFS (not recursive)<br>
+        &#8226; max_length = 4 nodes per path<br>
+        &#8226; Prevents revisiting nodes (simple paths)<br>
+        &#8226; Paths at max_length → immediately recorded<br>
+        &#8226; Shorter paths (≥3) recorded if no extensions<br>
+        &#8226; All qualifying paths from each start node
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="0.9">
+    <div class="card-title" style="font-size:18px;color:var(--gold)">Scalability Guards</div>
+    <div class="grid-4" style="gap:12px;margin-top:12px">
+      <div style="padding:12px;border-radius:8px;background:rgba(0,150,214,.1);border:1px solid rgba(0,150,214,.2);text-align:center">
+        <div style="color:var(--accent);font-weight:700;font-size:14px">Cascade Limit</div>
+        <div style="color:var(--gold);font-size:20px;font-weight:800;margin:6px 0">100</div>
+        <div class="card-text">Max cascades collected</div>
+      </div>
+      <div style="padding:12px;border-radius:8px;background:rgba(0,180,160,.1);border:1px solid rgba(0,180,160,.2);text-align:center">
+        <div style="color:var(--teal);font-weight:700;font-size:14px">Diamond Limit</div>
+        <div style="color:var(--gold);font-size:20px;font-weight:800;margin:6px 0">100</div>
+        <div class="card-text">Max diamonds collected</div>
+      </div>
+      <div style="padding:12px;border-radius:8px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.2);text-align:center">
+        <div style="color:var(--gold);font-weight:700;font-size:14px">Top N Motifs</div>
+        <div style="color:var(--gold);font-size:20px;font-weight:800;margin:6px 0">20</div>
+        <div class="card-text">Per-type motif limit</div>
+      </div>
+      <div style="padding:12px;border-radius:8px;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.2);text-align:center">
+        <div style="color:var(--green);font-weight:700;font-size:14px">DFS Max Length</div>
+        <div style="color:var(--gold);font-size:20px;font-weight:800;margin:6px 0">4</div>
+        <div class="card-text">Max path depth</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 17: CROSS-MODULE INTEGRATION -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Cross-Module Integration &amp; Data Flow</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="flow-row anim" data-a="fu" data-d="0.5" style="margin-bottom:24px">
+    <div class="flow-box" style="background:var(--med)">Patient DAGs<br><small>Phase 1</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--accent)">CohortStratifier<br><small>subgroup assignments</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--teal)">DAGComparator<br><small>differential mechanisms</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--gold)">ConservedMotifs<br><small>conserved patterns</small></div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.8" style="gap:20px">
+    <div class="card" style="border-left:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">Module 1 → Module 2 Integration</div>
+      <div class="card-text" style="line-height:1.7">
+        &#8226; CohortStratifier produces patient subgroup assignments<br>
+        &#8226; Patient DAGs grouped by cluster for DAGComparator<br>
+        &#8226; DAGComparator aggregates each group into consensus<br>
+        &#8226; Pairwise comparison reveals subtype differences<br>
+        &#8226; Unique driver genes per subgroup inform targeting<br>
+        &#8226; Tier distributions reveal architectural differences
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Modules 1+2 → Module 3 Integration</div>
+      <div class="card-text" style="line-height:1.7">
+        &#8226; Consensus DAG from aggregation feeds motif detection<br>
+        &#8226; Patient DAGs used for conservation scoring<br>
+        &#8226; Conserved motifs = shared biology across subgroups<br>
+        &#8226; Subgroup-specific motifs = differential biology<br>
+        &#8226; Cross-referencing motifs with unique drivers<br>
+        &#8226; Integrated output feeds Phase 7 clinical reporting
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 18: CONFIGURATION REFERENCE -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Configuration Reference — All Parameters</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-3 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">StratifierConfig</div>
+      <div class="code" style="font-size:11px;line-height:1.6">
+<span class="kw">n_clusters</span> = <span class="num">3</span>
+<span class="kw">min_cluster_size</span> = <span class="num">5</span>
+<span class="kw">distance_metric</span> = <span class="str">'jaccard'</span>
+<span class="kw">feature_type</span> = <span class="str">'edges'</span>
+<span class="kw">linkage_method</span> = <span class="str">'ward'</span>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">ComparatorConfig</div>
+      <div class="code" style="font-size:11px;line-height:1.6">
+<span class="kw">significance_threshold</span> = <span class="num">0.20</span>
+<span class="kw">min_edge_frequency</span> = <span class="num">0.10</span>
+
+<span class="cmt"># Similarity weights:</span>
+<span class="kw">structural</span> × <span class="num">0.40</span>
+<span class="kw">causal_drivers</span> × <span class="num">0.30</span>
+<span class="kw">pathways</span> × <span class="num">0.30</span>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">MotifsConfig</div>
+      <div class="code" style="font-size:11px;line-height:1.6">
+<span class="kw">conservation_threshold</span> = <span class="num">0.50</span>
+<span class="kw">min_motif_frequency</span> = <span class="num">3</span>
+<span class="kw">max_motif_size</span> = <span class="num">5</span>
+<span class="kw">top_n_motifs</span> = <span class="num">20</span>
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9">
+    <div class="card-title" style="color:var(--gold)">Internal Thresholds &amp; Constants</div>
+    <div class="grid-2" style="gap:12px;margin-top:10px">
+      <div class="card-text"><b style="color:var(--teal)">Dominance threshold</b> = 0.50 — min frequency for dominant gene/pathway in subgroup characterization</div>
+      <div class="card-text"><b style="color:var(--teal)">Hub-spoke minimum</b> = 3 programs — min successors for hub detection</div>
+      <div class="card-text"><b style="color:var(--teal)">Convergent minimum</b> = 2 regulators — min predecessors for convergent motif</div>
+      <div class="card-text"><b style="color:var(--teal)">DFS max path length</b> = 4 nodes — maximum cascade depth for enumeration</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 19: CLINICAL IMPLICATIONS -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Clinical Implications — Precision Medicine</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card" style="border-left:3px solid var(--accent)">
+      <div class="card-title" style="color:var(--accent)">Molecular Subtyping</div>
+      <div class="card-text" style="line-height:1.7">
+        &#8226; Patients stratified by causal architecture, not just expression<br>
+        &#8226; Each subtype has distinct driver gene profiles<br>
+        &#8226; Enables mechanism-based classification beyond histopathology
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal)">Differential Therapeutics</div>
+      <div class="card-text" style="line-height:1.7">
+        &#8226; Unique drivers per subgroup = subtype-specific drug targets<br>
+        &#8226; Tier distribution differences guide intervention strategy<br>
+        &#8226; Pathway comparison identifies subtype vulnerabilities
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--gold)">
+      <div class="card-title" style="color:var(--gold)">Conserved Biology</div>
+      <div class="card-text" style="line-height:1.7">
+        &#8226; Highly conserved motifs = core disease mechanisms<br>
+        &#8226; Pan-subtype targets from universal hub-spoke patterns<br>
+        &#8226; FFLs suggest robust signaling needing combination therapy
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--green)">
+      <div class="card-title" style="color:var(--green)">Clinical Trial Design</div>
+      <div class="card-text" style="line-height:1.7">
+        &#8226; Stratification enables biomarker-driven patient selection<br>
+        &#8226; Subgroup-specific endpoints improve statistical power<br>
+        &#8226; Conserved motifs inform basket trial design across subtypes
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.0">
+    <div class="card-text" style="text-align:center;font-size:15px"><b style="color:var(--gold)">Phase 6 transforms individual patient causal graphs into a population-level understanding of disease heterogeneity</b> — enabling truly personalized therapeutic strategies grounded in causal biology, not statistical correlation.</div>
+  </div>
+</div>
+
+<!-- SCENE 19: SUMMARY -->
+<div class="scene" data-dur="30">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Phase 6: Comparative Evolution — Summary</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div style="margin-bottom:16px">
+    <div class="card anim" data-a="fl" data-d="0.5" style="border-left:4px solid var(--accent);margin-bottom:12px">
+      <div class="card-title" style="color:var(--accent)">Module 1: CohortStratifier</div>
+      <div class="card-text" style="font-size:14px">Stratifies patients into molecular subtypes using DAG feature extraction, Jaccard distance computation, and k-medoids clustering with subgroup characterization.</div>
+    </div>
+    <div class="card anim" data-a="fl" data-d="0.7" style="border-left:4px solid var(--teal);margin-bottom:12px">
+      <div class="card-title" style="color:var(--teal)">Module 2: DAGComparator</div>
+      <div class="card-text" style="font-size:14px">Compares causal architectures across subgroups with structural, driver, and pathway dimensions producing weighted overall similarity scores.</div>
+    </div>
+    <div class="card anim" data-a="fl" data-d="0.9" style="border-left:4px solid var(--gold);margin-bottom:16px">
+      <div class="card-title" style="color:var(--gold)">Module 3: ConservedMotifsIdentifier</div>
+      <div class="card-text" style="font-size:14px">Detects 5 motif types (FFL, cascade, hub-spoke, diamond, convergent) and scores their conservation across patient cohorts.</div>
+    </div>
+  </div>
+  <div class="card anim" data-a="si" data-d="1.2" style="background:rgba(26,71,138,.5);border:1px solid var(--gold)">
+    <div class="card-title" style="color:var(--gold);font-size:18px">Next: Phase 7 — Clinical Reporting &amp; LLM Arbitration</div>
+    <div class="card-text" style="font-size:14px">Phase 7 synthesizes all prior phase outputs into structured clinical reports with LLM-based quality arbitration. Phase 6's subtype assignments, differential mechanisms, and conserved motifs feed directly into personalized treatment recommendations.</div>
+  </div>
+  <p class="anim" data-a="fu" data-d="1.5" style="color:var(--gray);font-size:13px;margin-top:20px;text-align:center">Ayass Bioscience LLC &nbsp;|&nbsp; BiRAGAS Causality Framework &nbsp;|&nbsp; Phase 6: Comparative Evolution</p>
+</div>
+
+</div><!-- /presentation -->
+
+<div id="subtitle-bar"></div>
+<div id="voice-menu"></div>
+
+<div id="controls">
+  <button id="prev-btn" title="Previous (←)">&#9664;&#9664;</button>
+  <button id="play-btn" title="Play/Pause (Space)">&#9654;</button>
+  <button id="next-btn" title="Next (→)">&#9654;&#9654;</button>
+  <div id="timeline"><div id="timeline-fill" style="width:0%"></div></div>
+  <span id="time-display">0:00 / 0:00</span>
+  <span id="scene-counter">1 / 20</span>
+  <button id="speed-btn" title="Speed">1x</button>
+  <button id="voice-btn" title="Voice (V)" class="active">&#128362;</button>
+  <button id="sub-btn" title="Subtitles (C)" class="active">CC</button>
+  <button id="fs-btn" title="Fullscreen (F)">&#x26F6;</button>
+</div>
+
+<script>
+const narration = [
+  // Scene 0: Title
+  [
+    "Welcome to Phase 6 of the BiRAGAS Causality Framework: Comparative Evolution.",
+    "This phase performs cross-patient comparison of causal DAG architectures to discover molecular subtypes and conserved disease mechanisms.",
+    "Phase 6 consists of three modules.",
+    "Module 1, the CohortStratifier, groups patients into molecular subtypes based on their individual causal DAG architectures using Jaccard distance and k-medoids clustering.",
+    "Module 2, the DAGComparator, compares causal architectures between subgroups across structural, driver, and pathway dimensions.",
+    "Module 3, the ConservedMotifsIdentifier, detects five types of recurring causal motifs and scores their conservation across the patient cohort."
+  ],
+  // Scene 1: Overview
+  [
+    "Let's begin with the Phase 6 overview.",
+    "The core innovation of Phase 6 is that patients are stratified by their causal DAG architecture, not just gene expression levels.",
+    "This enables mechanism-based molecular subtyping that captures the underlying causal biology driving each patient's disease.",
+    "Module 1, the CohortStratifier, extracts features from patient DAGs, computes Jaccard distances, and clusters patients using k-medoids.",
+    "Module 2, the DAGComparator, performs pairwise comparison across structural, causal driver, and pathway dimensions with weighted similarity scoring.",
+    "Module 3 identifies five types of conserved causal motifs including feed-forward loops, cascades, hub-spoke patterns, diamonds, and convergent motifs.",
+    "The clinical impact is significant: Phase 6 reveals subtype-specific drug targets, shared biology for pan-subtype therapies, and conserved motifs for biomarker-driven clinical trial design."
+  ],
+  // Scene 2: Pipeline Position
+  [
+    "Phase 6 sits at position six in the seven-phase BiRAGAS pipeline.",
+    "It receives patient-level DAGs constructed in Phase 1, along with network tier assignments from Phase 2.",
+    "This is the first phase to analyze inter-patient variation in causal architecture.",
+    "While Phases 1 through 5 process a single consensus DAG, Phase 6 compares across patients to discover population-level heterogeneity.",
+    "The inputs include patient-level DAGs with node layers, edge weights, and confidence scores from prior phases.",
+    "Phase 6 processing involves cohort stratification, pairwise DAG comparison, multi-dimensional similarity scoring, and conserved motif identification.",
+    "The outputs — molecular subtype assignments, differential mechanism maps, and conserved motif catalogs — feed directly into Phase 7 for clinical reporting."
+  ],
+  // Scene 3: CohortStratifier Architecture
+  [
+    "Module 1 is the CohortStratifier, which stratifies patient cohorts into molecular subtypes based on their individual causal DAG architectures.",
+    "The pipeline has four stages: feature extraction, distance computation, k-medoids clustering, and subgroup characterization.",
+    "Feature extraction converts each patient's DAG into a set of features — either node identifiers, edge strings, or a combined set of both.",
+    "Distance computation calculates pairwise Jaccard distances between all patient feature sets, producing a symmetric N by N distance matrix.",
+    "K-medoids clustering then groups patients into k clusters, with k defaulting to 3 and a minimum cluster size of 5 patients.",
+    "Finally, subgroup characterization profiles each cluster by its dominant genes, pathways, and topology metrics.",
+    "The output includes patient assignments, subgroup profiles, and member lists — everything needed for downstream comparison."
+  ],
+  // Scene 4: Feature Extraction & Distance
+  [
+    "The CohortStratifier supports three feature types for characterizing patient DAGs.",
+    "The nodes mode extracts the set of active node identifiers from each patient's DAG — capturing which genes and programs are present.",
+    "The edges mode, which is the default, extracts the set of directed edge strings — capturing causal connectivity patterns.",
+    "The combined mode uses the union of both nodes and edges — the most comprehensive but potentially noisier representation.",
+    "The Jaccard distance formula measures dissimilarity between feature sets: d equals 1 minus the intersection size divided by the union size.",
+    "A distance of zero means identical causal architectures, while a distance of one means completely disjoint feature sets.",
+    "Edge-based features are the default because they capture causal connectivity — two patients sharing the same genes but different regulatory relationships will be correctly distinguished.",
+    "The result is a symmetric distance matrix that feeds directly into clustering."
+  ],
+  // Scene 5: K-Medoids
+  [
+    "The clustering algorithm uses k-medoids, which operates directly on the distance matrix.",
+    "Step 1 initializes by selecting k random patients as medoids, using a fixed seed of 42 for reproducibility.",
+    "Step 2 assigns each patient to the nearest medoid by finding the argmin of distances.",
+    "Step 3 updates each medoid by finding the cluster member with minimum total distance to all other members.",
+    "Step 4 repeats the assign-update cycle until medoids stabilize or 50 iterations are reached.",
+    "The cluster count k is determined adaptively: k equals the minimum of n_clusters and n_patients divided by min_cluster_size, with a floor of 2.",
+    "K-medoids is chosen over k-means for three reasons: it works directly on distance matrices without requiring coordinate representations, medoids are actual patients making cluster centers interpretable, and it's robust to non-Euclidean metrics like Jaccard.",
+    "Each medoid represents the most typical patient in its molecular subtype."
+  ],
+  // Scene 6: Subgroup Characterization
+  [
+    "After clustering, each subgroup is characterized by its dominant molecular features.",
+    "Dominant genes are identified by counting regulatory-layer nodes across member DAGs and filtering those appearing in at least 50 percent of members.",
+    "Similarly, dominant pathways are program-layer nodes present in at least 50 percent of member DAGs.",
+    "Topology metrics include mean edges and mean nodes per patient DAG within the subgroup, capturing network complexity.",
+    "The 50 percent dominance threshold balances sensitivity with specificity — capturing shared biology while filtering patient-specific noise.",
+    "The top 10 dominant genes and top 10 dominant pathways are reported per subgroup, sorted by frequency.",
+    "This characterization enables clinicians to distinguish between subtypes driven by different regulatory programs."
+  ],
+  // Scene 7: DAGComparator Architecture
+  [
+    "Module 2 is the DAGComparator, which compares causal DAG architectures between patient subgroups.",
+    "Comparison operates across three dimensions: structural topology, causal drivers, and pathway activation.",
+    "The structural dimension uses edge Jaccard similarity and carries 40 percent of the overall weight.",
+    "The causal drivers dimension compares shared and unique regulatory genes and carries 30 percent weight.",
+    "The pathway dimension compares program-layer activation profiles and carries the remaining 30 percent.",
+    "The overall similarity score is a weighted combination: edge Jaccard times 0.4 plus driver overlap times 0.3 plus pathway Jaccard times 0.3.",
+    "The ComparatorConfig has two parameters: a significance threshold of 0.20 and a minimum edge frequency of 0.10 for consensus aggregation.",
+    "Before comparison, patient DAGs within each subgroup are aggregated into a consensus DAG with frequency annotations and edge pruning."
+  ],
+  // Scene 8: Structural Comparison
+  [
+    "Structural comparison examines the topology of subgroup consensus DAGs.",
+    "The key metrics are total edge counts per subgroup, the number of shared edges, edges unique to each subgroup, and the edge Jaccard similarity.",
+    "The aggregation process merges all patient DAGs per subgroup, tracking node and edge occurrence frequencies.",
+    "Each node and edge is annotated with its subgroup frequency, and edges below the 10 percent frequency threshold are pruned.",
+    "Interpreting the results: a high Jaccard above 0.7 indicates subgroups share most causal edges and likely respond to similar therapies.",
+    "A medium Jaccard between 0.3 and 0.7 suggests partial overlap — a shared core with divergent peripheral pathways.",
+    "A low Jaccard below 0.3 indicates distinct causal architectures representing fundamentally different disease subtypes."
+  ],
+  // Scene 9: Causal Driver Comparison
+  [
+    "Causal driver comparison identifies shared and unique regulatory genes between subgroups.",
+    "The algorithm extracts all genes with layer equals regulatory from both DAGs, computes their intersection, and calculates the driver overlap Jaccard coefficient.",
+    "Unique drivers for each subgroup are sorted by their causal importance score in descending order, and the top 5 are reported.",
+    "Each unique driver includes the gene identifier, its network tier from Phase 2, and its causal importance score.",
+    "The tier distribution analysis counts genes per network tier — Master, Hub, Bridge, or Peripheral — in each subgroup.",
+    "This reveals whether one subgroup is dominated by hub regulators while another is driven by peripheral nodes.",
+    "Clinically, unique driver genes represent subgroup-specific therapeutic targets absent in other molecular subtypes, enabling precision medicine stratification."
+  ],
+  // Scene 10: Pathway & Profile
+  [
+    "Pathway comparison examines differential activation of biological programs between subgroups.",
+    "The analysis extracts program-layer nodes from both DAGs, computes their Jaccard similarity, and identifies pathways unique to each subgroup.",
+    "Main class annotations from the ontology hierarchy enable pathway categorization beyond individual pathway identifiers.",
+    "Subgroup profiling generates a summary for each subgroup including total nodes, edges, gene count, program count, and tier distribution.",
+    "The compare subgroups function performs exhaustive pairwise comparison — for N subgroups, it generates N times N minus 1 over 2 comparison records.",
+    "Each record contains structural, causal drivers, and pathways dimensions with an overall similarity score.",
+    "The compare two function provides direct two-DAG comparison for focused analysis when only specific subgroups are of interest."
+  ],
+  // Scene 11: ConservedMotifs Architecture
+  [
+    "Module 3 is the ConservedMotifsIdentifier, which detects recurring structural patterns in the causal DAG.",
+    "Five motif types are detected: feed-forward loops, cascades, hub-spoke patterns, diamonds, and convergent motifs.",
+    "The processing pipeline first obtains a reference DAG — either the provided consensus or a merged union of all patient DAGs.",
+    "All five motif types are detected in this reference DAG.",
+    "Then each motif is scored for conservation by checking how many individual patient DAGs contain all of the motif's edges.",
+    "Only motifs with conservation at or above the 50 percent threshold are reported as conserved.",
+    "The MotifsConfig controls four parameters: conservation threshold at 0.50, minimum frequency of 3, maximum motif size of 5 nodes, and top N motifs capped at 20 per type."
+  ],
+  // Scene 12: Feed-Forward Loops
+  [
+    "The feed-forward loop is the first motif type, with the pattern A goes to B goes to C, and A also goes directly to C.",
+    "Detection uses a triple-nested loop: for each node A, for each successor B of A, for each successor C of B, check if A has a direct edge to C.",
+    "This captures the defining characteristic of FFLs: redundant causal influence on the target through both direct and indirect paths.",
+    "Biologically, feed-forward loops provide robust signal amplification in regulatory networks.",
+    "They are the most common network motif in gene regulatory circuits and come in two varieties: coherent and incoherent.",
+    "Clinically, a conserved FFL means that targeting the intermediate node B alone may be insufficient — node A still directly activates C through the bypass edge.",
+    "This supports the combination therapy approaches identified in Phase 5's CombinationAnalyzer."
+  ],
+  // Scene 13: Cascades
+  [
+    "Cascades are linear causal chains of length 3 or more, following the biological layer hierarchy.",
+    "The layer order is enforced: source at level 0, regulatory at level 1, program at level 2, and trait at level 3.",
+    "Detection uses stack-based iterative depth-first search, starting from source or regulatory nodes only.",
+    "Paths must have non-decreasing layer order, ensuring they follow the biological signal flow from genetics to phenotype.",
+    "A maximum depth of 4 nodes bounds the enumeration, and at most 100 cascades are collected as a scalability guard.",
+    "Conserved cascades trace the full causal chain from genetic perturbation through gene regulation and pathway activation to disease outcome.",
+    "The length of a cascade reflects the causal distance from perturbation to outcome — longer cascades provide more intervention points but may dilute effect strength."
+  ],
+  // Scene 14: Hub-Spoke & Diamond
+  [
+    "The hub-spoke motif identifies master regulators driving three or more biological programs.",
+    "Detection requires a regulatory-layer node with at least 3 successors in the program layer.",
+    "Conserved hub-spoke motifs represent pan-subtype master regulators — targeting the hub disrupts multiple pathways simultaneously.",
+    "This provides maximum therapeutic leverage but requires careful safety assessment using Phase 5's SafetyAssessor.",
+    "The diamond motif has the pattern: A goes to both B and C, and both B and C converge on D.",
+    "Detection checks all pairs of children for each node with 2 or more children, finding common grandchildren.",
+    "Diamonds represent convergent causal flow — node D receives input through two independent pathways from A.",
+    "This means targeting only B or C may be insufficient, as D's activation persists through the alternate branch.",
+    "A maximum of 100 diamonds are collected to prevent combinatorial explosion."
+  ],
+  // Scene 15: Convergent & Conservation
+  [
+    "The convergent motif identifies multiple regulators converging on a single biological program.",
+    "Detection targets program-layer nodes with 2 or more predecessors from the regulatory layer.",
+    "When multiple regulators independently activate the same pathway, single-gene intervention is less likely to fully suppress it.",
+    "Conservation scoring is the heart of Module 3.",
+    "For each detected motif, every patient DAG is checked to see if all of the motif's edges are present.",
+    "The conservation score is simply the count of patients where the complete motif exists, divided by the total number of patients.",
+    "Only motifs meeting the 50 percent conservation threshold are reported as conserved.",
+    "The output includes all detected motifs with scores, the conserved subset, and a summary with counts by type and the top 10 most conserved motifs across all categories."
+  ],
+  // Scene 16: DAG Merging & Performance
+  [
+    "When no consensus DAG is provided, the ConservedMotifsIdentifier merges all patient DAGs into a union graph.",
+    "The merge creates an empty DiGraph and iterates through all patient DAGs, adding nodes and edges with first-seen-wins attribute policy.",
+    "This union graph serves as the reference for motif detection, ensuring all motifs present in any patient are considered.",
+    "The DFS path enumeration algorithm used by cascade detection is stack-based and iterative, preventing stack overflow on large graphs.",
+    "Four scalability guards protect against combinatorial explosion: cascade limit of 100, diamond limit of 100, top N motifs of 20 per type, and DFS maximum path length of 4.",
+    "These guards ensure the algorithm runs efficiently even on dense regulatory networks with thousands of nodes."
+  ],
+  // Scene 17: Cross-Module Integration
+  [
+    "The three Phase 6 modules are designed to work together in sequence.",
+    "Module 1 produces patient subgroup assignments, which are used to partition DAGs for Module 2.",
+    "Module 2 aggregates each subgroup's DAGs into consensus DAGs and performs pairwise comparison to reveal differential mechanisms.",
+    "The consensus DAGs from Module 2 feed into Module 3 for motif detection, while individual patient DAGs are used for conservation scoring.",
+    "Cross-referencing conserved motifs with unique driver genes from Module 2 reveals which causal patterns are subtype-specific versus universal.",
+    "The integrated output — subtype assignments, differential mechanisms, and conserved motif catalogs — feeds into Phase 7 for clinical reporting and LLM-based quality arbitration."
+  ],
+  // Scene 18: Configuration Reference
+  [
+    "Here is the complete configuration reference for all Phase 6 parameters.",
+    "The StratifierConfig has 5 parameters: n_clusters of 3, min_cluster_size of 5, Jaccard distance metric, edges feature type, and ward linkage method.",
+    "The ComparatorConfig has 2 parameters: significance threshold of 0.20 and minimum edge frequency of 0.10, plus similarity weights of 0.40, 0.30, and 0.30.",
+    "The MotifsConfig has 4 parameters: conservation threshold of 0.50, minimum motif frequency of 3, maximum motif size of 5, and top N motifs of 20.",
+    "Internal thresholds include the 50 percent dominance threshold for subgroup characterization, minimum 3 programs for hub-spoke detection, minimum 2 regulators for convergent motifs, and maximum DFS path length of 4.",
+    "All parameters are configurable through their respective dataclass constructors."
+  ],
+  // Scene 19: Summary
+  [
+    "To summarize Phase 6's key contributions.",
+    "Module 1, the CohortStratifier, groups patients into molecular subtypes using DAG feature extraction, Jaccard distance, and k-medoids clustering with comprehensive subgroup characterization.",
+    "Module 2, the DAGComparator, compares causal architectures across subgroups using structural, driver, and pathway dimensions with weighted similarity scoring.",
+    "Module 3, the ConservedMotifsIdentifier, detects five motif types and scores their conservation across the patient cohort, revealing core versus subtype-specific disease biology.",
+    "Together, these modules transform individual patient causal graphs into a population-level understanding of disease heterogeneity.",
+    "Phase 6 enables truly personalized therapeutic strategies grounded in causal biology, not statistical correlation.",
+    "The outputs feed directly into Phase 7: Clinical Reporting and LLM Arbitration, which synthesizes all prior phase results into actionable clinical narratives.",
+    "Thank you for watching. This has been Phase 6: Comparative Evolution of the BiRAGAS framework by Ayass Bioscience."
+  ],
+];
+
+const sceneDurs = [22,42,42,45,45,45,42,45,42,42,42,45,42,42,45,42,42,42,42,30];
+
+// ── PARTICLE BACKGROUND ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function initParticles(){
+  particles=[];
+  const n=Math.min(80,Math.floor(canvas.width*canvas.height/15000));
+  for(let i=0;i<n;i++) particles.push({
+    x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+    r:Math.random()*1.5+.5,a:Math.random()*.4+.1
+  });
+}
+initParticles();
+function drawParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const p of particles){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,150,214,${p.a})`;ctx.fill();
+  }
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<150){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=`rgba(0,150,214,${.08*(1-d/150)})`;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── PRESENTATION ENGINE ──
+const scenes = document.querySelectorAll('.scene');
+const totalScenes = scenes.length;
+let currentScene = 0;
+let isPlaying = false;
+let sceneTimer = null;
+let sceneElapsed = 0;
+let speedMultiplier = 1;
+let voiceEnabled = true;
+let subtitlesEnabled = true;
+let voiceSpeaking = false;
+let speechGeneration = 0;
+
+const playBtn = document.getElementById('play-btn');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const timelineFill = document.getElementById('timeline-fill');
+const timeDisplay = document.getElementById('time-display');
+const sceneCounter = document.getElementById('scene-counter');
+const speedBtn = document.getElementById('speed-btn');
+const voiceBtn = document.getElementById('voice-btn');
+const subBtn = document.getElementById('sub-btn');
+const fsBtn = document.getElementById('fs-btn');
+const subtitleBar = document.getElementById('subtitle-bar');
+const timeline = document.getElementById('timeline');
+const voiceMenu = document.getElementById('voice-menu');
+
+function getTotalTime(){return sceneDurs.reduce((a,b)=>a+b,0)}
+function getElapsedTotal(){
+  let t=0;for(let i=0;i<currentScene;i++)t+=sceneDurs[i];
+  return t+sceneElapsed;
+}
+function formatTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+
+function updateUI(){
+  const total=getTotalTime();
+  const elapsed=getElapsedTotal();
+  timelineFill.style.width=(elapsed/total*100)+'%';
+  timeDisplay.textContent=formatTime(elapsed)+' / '+formatTime(total);
+  sceneCounter.textContent=(currentScene+1)+' / '+totalScenes;
+  playBtn.innerHTML=isPlaying?'&#9646;&#9646;':'&#9654;';
+}
+
+function goToScene(idx){
+  if(idx<0||idx>=totalScenes)return;
+  _stopped=true;
+  speechGeneration++;
+  voiceSpeaking=false;
+  stopSpeechKeepAlive();
+  try{window.speechSynthesis.cancel()}catch(e){}
+  scenes[currentScene].classList.remove('active');
+  currentScene=idx;
+  sceneElapsed=0;
+  scenes[currentScene].classList.add('active');
+  animateScene(currentScene);
+  _stopped=false;
+  updateUI();
+  if(voiceEnabled && isPlaying) setTimeout(()=>speakScene(currentScene),50);
+}
+
+function animateScene(idx){
+  const els=scenes[idx].querySelectorAll('.anim');
+  els.forEach(el=>{
+    el.style.animation='none';
+    el.offsetHeight;
+    const d=parseFloat(el.dataset.d)||0;
+    el.style.animationDelay=d+'s';
+    const aMap={fu:'fadeUp',fl:'fadeLeft',fr:'fadeRight',si:'scaleIn',sd:'slideDown'};
+    el.style.animationName=aMap[el.dataset.a]||'fadeUp';
+    el.style.animationDuration='.7s';
+    el.style.animationFillMode='both';
+  });
+}
+
+function startTimer(){
+  if(sceneTimer)clearInterval(sceneTimer);
+  sceneTimer=setInterval(()=>{
+    sceneElapsed+=0.1*speedMultiplier;
+    const dur=sceneDurs[currentScene];
+    if(sceneElapsed>=dur && !voiceSpeaking){
+      if(currentScene<totalScenes-1){goToScene(currentScene+1)}
+      else{pause()}
+    }
+    updateUI();
+  },100);
+}
+
+let _stopped = true;
+
+function play(){
+  isPlaying=true;
+  _stopped=false;
+  if(!window._speechUnlocked){
+    window._speechUnlocked=true;
+    const dummy=new SpeechSynthesisUtterance('');
+    dummy.volume=0;
+    speechSynthesis.speak(dummy);
+    speechSynthesis.cancel();
+  }
+  startTimer();
+  updateUI();
+  if(voiceEnabled&&!voiceSpeaking) setTimeout(()=>speakScene(currentScene),50);
+}
+function pause(){
+  isPlaying=false;
+  _stopped=true;
+  voiceSpeaking=false;
+  if(sceneTimer){clearInterval(sceneTimer);sceneTimer=null}
+  stopSpeechKeepAlive();
+  speechGeneration++;
+  try{window.speechSynthesis.cancel()}catch(e){}
+  subtitleBar.classList.remove('visible');
+  updateUI();
+}
+function togglePlay(){isPlaying?pause():play()}
+
+// ── VOICE ENGINE ──
+let selectedVoice = null;
+function loadVoices(){
+  const voices = speechSynthesis.getVoices();
+  const preferred = ['Evan','Daniel','Aaron','Ava','Samantha','Alex','Karen','Moira','Rishi'];
+  const enhanced = voices.filter(v=>v.lang.startsWith('en')&&(v.name.includes('Enhanced')||v.name.includes('Premium')));
+  const english = voices.filter(v=>v.lang.startsWith('en'));
+  for(const name of preferred){
+    const found = enhanced.find(v=>v.name.includes(name)) || english.find(v=>v.name.includes(name));
+    if(found){selectedVoice=found;break}
+  }
+  if(!selectedVoice && english.length) selectedVoice = english[0];
+  buildVoiceMenu(voices);
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function buildVoiceMenu(voices){
+  const en = voices.filter(v=>v.lang.startsWith('en'));
+  voiceMenu.innerHTML='<div style="color:var(--accent);font-weight:700;margin-bottom:8px;font-size:13px">Select Voice</div>';
+  en.forEach(v=>{
+    const label=document.createElement('label');
+    const radio=document.createElement('input');
+    radio.type='radio';radio.name='voice';radio.value=v.name;
+    if(v===selectedVoice)radio.checked=true;
+    radio.onchange=()=>{selectedVoice=v};
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(v.name));
+    voiceMenu.appendChild(label);
+  });
+}
+
+let _speechKeepAlive=null;
+function startSpeechKeepAlive(){
+  if(_speechKeepAlive)clearInterval(_speechKeepAlive);
+  _speechKeepAlive=setInterval(()=>{
+    if(speechSynthesis.speaking&&!speechSynthesis.paused){
+      speechSynthesis.pause();
+      speechSynthesis.resume();
+    }
+  },5000);
+}
+function stopSpeechKeepAlive(){
+  if(_speechKeepAlive){clearInterval(_speechKeepAlive);_speechKeepAlive=null}
+}
+
+function speakScene(idx){
+  if(_stopped) return;
+  speechGeneration++;
+  const gen=speechGeneration;
+  try{window.speechSynthesis.cancel()}catch(e){}
+  voiceSpeaking=false;
+  stopSpeechKeepAlive();
+  const sentences=narration[idx];
+  if(!sentences||!sentences.length)return;
+
+  if(!selectedVoice){
+    const voices=speechSynthesis.getVoices();
+    if(voices.length)loadVoices();
+  }
+
+  let i=0;
+  startSpeechKeepAlive();
+
+  function isCanceled(){ return _stopped || gen!==speechGeneration; }
+
+  function speakNext(){
+    if(isCanceled()){stopSpeechKeepAlive();voiceSpeaking=false;return}
+    if(i>=sentences.length){voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive();return}
+    const text=sentences[i];
+    const utt=new SpeechSynthesisUtterance(text);
+    if(selectedVoice)utt.voice=selectedVoice;
+    let rate=0.92;
+    if(i===0)rate=0.88;
+    else if(i===sentences.length-1)rate=0.88;
+    else rate=0.92+(Math.random()-.5)*0.06;
+    utt.rate=Math.max(0.5, rate*speedMultiplier);
+    let pitch=1.0+(Math.random()-.5)*0.06;
+    if(text.endsWith('?'))pitch+=0.06;
+    if(text.endsWith('.') && i===sentences.length-1)pitch-=0.04;
+    utt.pitch=Math.max(0.5, Math.min(2, pitch));
+    utt.volume=1;
+
+    utt.onstart=()=>{
+      if(isCanceled())return;
+      voiceSpeaking=true;
+      if(subtitlesEnabled){subtitleBar.textContent=text;subtitleBar.classList.add('visible')}
+    };
+    utt.onend=()=>{
+      if(isCanceled()){voiceSpeaking=false;return}
+      i++;
+      if(i>=sentences.length){
+        voiceSpeaking=false;
+        subtitleBar.classList.remove('visible');
+        stopSpeechKeepAlive();
+        return;
+      }
+      let pauseMs=200;
+      if(text.endsWith('?'))pauseMs=350;
+      else if(text.length>100)pauseMs=300;
+      setTimeout(()=>{if(!isCanceled())speakNext()},pauseMs);
+    };
+    utt.onerror=(e)=>{
+      if(isCanceled()){voiceSpeaking=false;return}
+      if(e.error==='canceled'||e.error==='interrupted'){voiceSpeaking=false;return}
+      console.warn('Speech error:',e.error);
+      i++;
+      if(!isCanceled() && i<sentences.length){
+        setTimeout(()=>{if(!isCanceled())speakNext()},200);
+      } else {
+        voiceSpeaking=false;
+        subtitleBar.classList.remove('visible');
+        stopSpeechKeepAlive();
+      }
+    };
+
+    speechSynthesis.speak(utt);
+  }
+  speakNext();
+}
+
+// ── CONTROLS ──
+playBtn.onclick=togglePlay;
+prevBtn.onclick=()=>{if(currentScene>0)goToScene(currentScene-1)};
+nextBtn.onclick=()=>{if(currentScene<totalScenes-1)goToScene(currentScene+1)};
+
+timeline.onclick=(e)=>{
+  const rect=timeline.getBoundingClientRect();
+  const pct=(e.clientX-rect.left)/rect.width;
+  const totalTime=getTotalTime();
+  let target=pct*totalTime;
+  let sum=0;
+  for(let i=0;i<totalScenes;i++){
+    if(sum+sceneDurs[i]>target){goToScene(i);sceneElapsed=target-sum;break}
+    sum+=sceneDurs[i];
+  }
+};
+
+const speeds=[0.5,0.75,1,1.25,1.5,2];
+let speedIdx=2;
+speedBtn.onclick=()=>{
+  speedIdx=(speedIdx+1)%speeds.length;
+  speedMultiplier=speeds[speedIdx];
+  speedBtn.textContent=speedMultiplier+'x';
+};
+
+voiceBtn.onclick=(e)=>{
+  if(e.shiftKey){voiceMenu.classList.toggle('show');return}
+  voiceEnabled=!voiceEnabled;
+  voiceBtn.classList.toggle('active',voiceEnabled);
+  if(!voiceEnabled){speechSynthesis.cancel();voiceSpeaking=false;subtitleBar.classList.remove('visible')}
+  else if(isPlaying)speakScene(currentScene);
+};
+
+subBtn.onclick=()=>{
+  subtitlesEnabled=!subtitlesEnabled;
+  subBtn.classList.toggle('active',subtitlesEnabled);
+  if(!subtitlesEnabled)subtitleBar.classList.remove('visible');
+};
+
+fsBtn.onclick=()=>{
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+};
+
+document.addEventListener('keydown',(e)=>{
+  if(e.code==='Space'){e.preventDefault();togglePlay()}
+  else if(e.code==='ArrowRight')nextBtn.click();
+  else if(e.code==='ArrowLeft')prevBtn.click();
+  else if(e.code==='KeyV')voiceBtn.click();
+  else if(e.code==='KeyC')subBtn.click();
+  else if(e.code==='KeyF')fsBtn.click();
+  else if(e.code==='KeyM'){voiceEnabled=false;speechSynthesis.cancel();voiceSpeaking=false;voiceBtn.classList.remove('active');subtitleBar.classList.remove('visible')}
+});
+
+document.addEventListener('click',(e)=>{
+  if(!voiceMenu.contains(e.target)&&e.target!==voiceBtn)voiceMenu.classList.remove('show');
+});
+
+animateScene(0);
+updateUI();
+</script>
+</body>
+</html>
